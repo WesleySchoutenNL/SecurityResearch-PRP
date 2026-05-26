@@ -1,0 +1,26 @@
+﻿using SecurityResearch.Models;
+using SecurityResearch.Repositories.Interfaces;
+using SecurityResearch.Services.Interfaces;
+
+namespace SecurityResearch.Services;
+
+public class VulnerableAuthService : IAuthService
+{
+    private readonly IUserRepository _userRepository;
+
+    public VulnerableAuthService(IUserRepository userRepository)
+    {
+        _userRepository = userRepository;
+    }
+
+    public AuthResult Login(string username, string password)
+    {
+        // ❌ Geen hashing, geen brute-force bescherming
+        var user = _userRepository.GetByUsernameAndPassword(username, password);
+
+        if (user != null)
+            return new AuthResult { Success = true, User = user };
+
+        return new AuthResult { Success = false, ErrorMessage = "Ongeldige inloggegevens" };
+    }
+}
