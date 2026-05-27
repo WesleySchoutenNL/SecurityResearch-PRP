@@ -18,7 +18,7 @@ public class AuthController : Controller
     {
         return View();
     }
-
+    
     [HttpPost]
     public IActionResult Login(LoginViewModel model)
     {
@@ -32,5 +32,34 @@ public class AuthController : Controller
 
         ViewBag.Error = result.ErrorMessage;
         return View(model);
+    }
+
+    [HttpGet]
+    public IActionResult TestError()
+    {
+        try
+        {
+            // Dit zal een database error geven
+            var user = _authService.Login("admin", "wrong");
+            throw new Exception("Opzettelijke fout voor testing");
+        }
+        catch (Exception ex)
+        {
+            // ❌ KWETSBAAR: Stack trace tonen
+            return Ok($"Error: {ex.Message}\n{ex.StackTrace}");
+        }
+    }
+
+    [HttpGet]
+    public IActionResult Debug()
+    {
+        // ❌ KWETSBAAR: Gevoelige informatie tonen
+        return Ok(new
+        {
+            AppVersion = "1.0.0",
+            Database = "MySQL",
+            Environment = "Development",
+            ConnectionString = "Server=localhost;..." // SUPER KWETSBAAR!
+        });
     }
 }
