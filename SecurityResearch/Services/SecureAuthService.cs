@@ -7,8 +7,7 @@ namespace SecurityResearch.Services;
 public class SecureAuthService : IAuthService
 {
     private readonly IUserRepository _userRepository;
-    private static readonly Dictionary<string, (int Attempts, DateTime LastAttempt)> _loginAttempts = new();
-    private const int MaxAttempts = 5;
+
 
     public SecureAuthService(IUserRepository userRepository)
     {
@@ -33,6 +32,8 @@ public class SecureAuthService : IAuthService
         return new AuthResult { Success = true, User = user };
     }
 
+    private static readonly Dictionary<string, (int Attempts, DateTime LastAttempt)> _loginAttempts = new();
+    private const int MaxAttempts = 5;
     private bool IsBlocked(string username)
     {
         if (!_loginAttempts.TryGetValue(username, out var data)) return false;
@@ -44,6 +45,22 @@ public class SecureAuthService : IAuthService
         _loginAttempts[username] = _loginAttempts.TryGetValue(username, out var data)
             ? (data.Attempts + 1, DateTime.Now)
             : (1, DateTime.Now);
+    }
+
+    public AuthResult Register(string username, string password, string email)
+    {
+        // Check of user al bestaat
+        if (_userRepository.GetByUsername(username) != null)
+            return new AuthResult { Success = false, ErrorMessage = "Username bestaat al" };
+
+        // Hash wachtwoord
+        var hashedPassword = BCrypt.Net.BCrypt.HashPassword(password);
+
+        // Maak user aan en save
+        var user = new User { Username = username, Password = hashedPassword, Email = email };
+        _userRepository.Add(user);
+
+        return new AuthResult { Success = true, User = user };
     }
 
     private void ResetAttempts(string username) => _loginAttempts.Remove(username);

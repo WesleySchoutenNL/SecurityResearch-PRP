@@ -9,7 +9,6 @@ public class DashboardController : Controller
         //Kwetsbaar: geen sessie check
         //Veilig: wel sessie check
         var username = HttpContext.Session.GetString("username");
-
         if (username == null)
             return RedirectToAction("Login", "Auth");
 

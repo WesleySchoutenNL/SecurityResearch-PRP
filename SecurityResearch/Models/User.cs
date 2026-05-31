@@ -1,9 +1,20 @@
-﻿namespace SecurityResearch.Models;
+﻿using System.ComponentModel.DataAnnotations;
+
+namespace SecurityResearch.Models;
 
 public class User
 {
     public int Id { get; set; }
-    public string Username { get; set; } = string.Empty;
-    public string Password { get; set; } = string.Empty;
-    public string Email { get; set; } = string.Empty;
+
+    [Required(ErrorMessage = "Username is verplicht")]
+    [StringLength(50, MinimumLength = 3)]
+    public string Username { get; set; }
+
+    [Required(ErrorMessage = "Wachtwoord is verplicht")]
+    [StringLength(255, MinimumLength = 8)]
+    public string Password { get; set; }
+
+    [Required]
+    [EmailAddress(ErrorMessage = "Ongeldig email adres")]
+    public string Email { get; set; }
 }

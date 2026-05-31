@@ -55,4 +55,14 @@ public class VulnerableUserRepository : IUserRepository
 
         return null;
     }
+
+    public void Add(User user)
+    {
+        using var conn = new MySqlConnection(_connectionString);
+        conn.Open();
+
+        var query = $"INSERT INTO users (username, password, email) VALUES ('{user.Username}', '{user.Password}', '{user.Email}')";
+        using var cmd = new MySqlCommand(query, conn);
+        cmd.ExecuteNonQuery();
+    }
 }

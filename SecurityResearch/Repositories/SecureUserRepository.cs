@@ -40,4 +40,18 @@ public class SecureUserRepository : IUserRepository
 
         return null;
     }
+
+    public void Add(User user)
+    {
+        using var conn = new MySqlConnection(_connectionString);
+        conn.Open();
+
+        var query = "INSERT INTO users (username, password, email) VALUES (@username, @password, @email)";
+        using var cmd = new MySqlCommand(query, conn);
+        cmd.Parameters.AddWithValue("@username", user.Username);
+        cmd.Parameters.AddWithValue("@password", user.Password);
+        cmd.Parameters.AddWithValue("@email", user.Email);
+
+        cmd.ExecuteNonQuery();
+    }
 }

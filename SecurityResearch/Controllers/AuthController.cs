@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using SecurityResearch.Models;
+using SecurityResearch.Repositories.Interfaces;
 using SecurityResearch.Services.Interfaces;
 
 namespace SecurityResearch.Controllers;
@@ -61,5 +62,20 @@ public class AuthController : Controller
             Environment = "Development",
             ConnectionString = "Server=localhost;..." // SUPER KWETSBAAR!
         });
+    }
+
+    [HttpPost]
+    public IActionResult Register(RegisterViewModel model)
+    {
+        if (!ModelState.IsValid)
+            return View(model);
+
+        var result = _authService.Register(model.Username, model.Password, model.Email);
+
+        if (result.Success)
+            return RedirectToAction("Login");
+
+        ViewBag.Error = result.ErrorMessage;
+        return View(model);
     }
 }

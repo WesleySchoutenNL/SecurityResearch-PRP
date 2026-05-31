@@ -6,4 +6,6 @@ public interface IUserRepository
 {
     User? GetByUsernameAndPassword(string username, string password);
     User? GetByUsername(string username);
+    void Add(User user);
+
 }
