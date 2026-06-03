@@ -2,16 +2,24 @@
 using SecurityResearch.Models;
 using SecurityResearch.Repositories.Interfaces;
 using SecurityResearch.Services.Interfaces;
+using System.Configuration;
 
 namespace SecurityResearch.Controllers;
 
 public class AuthController : Controller
 {
     private readonly IAuthService _authService;
+    private readonly IWebHostEnvironment _hostEnvironment;  // ← TOEVOEGEN!
+    private readonly IConfiguration _configuration;
 
-    public AuthController(IAuthService authService)
+
+
+    public AuthController(IAuthService authService, IWebHostEnvironment hostEnvironment, IConfiguration configuration)
     {
         _authService = authService;
+        _hostEnvironment = hostEnvironment;
+        _configuration = configuration;
+
     }
 
     [HttpGet]
@@ -54,13 +62,19 @@ public class AuthController : Controller
     [HttpGet]
     public IActionResult Debug()
     {
-        // ❌ KWETSBAAR: Gevoelige informatie tonen
+        bool useVulnerable = _configuration.GetValue<bool>("UseVulnerableImplementation");
+
+        // ✅ VEILIG: Debug endpoint verborgen in Secure mode
+        if (!useVulnerable)
+            return NotFound(); // 404 error - pagina bestaat niet
+
+        // ❌ KWETSBAAR: Debug info zichtbaar in Vulnerable mode
         return Ok(new
         {
             AppVersion = "1.0.0",
             Database = "MySQL",
             Environment = "Development",
-            ConnectionString = "Server=localhost;..." // SUPER KWETSBAAR!
+            ConnectionString = "Server=localhost;..."
         });
     }
 
@@ -77,5 +91,11 @@ public class AuthController : Controller
 
         ViewBag.Error = result.ErrorMessage;
         return View(model);
+    }
+
+    [HttpGet]
+    public IActionResult Register()
+    {
+        return View();
     }
 }

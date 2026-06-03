@@ -23,4 +23,16 @@ public class VulnerableAuthService : IAuthService
 
         return new AuthResult { Success = false, ErrorMessage = "Ongeldige inloggegevens" };
     }
+
+    public AuthResult Register(string username, string password, string email)
+    {
+        // ❌ KWETSBAAR: Geen hashing, gewoon plain text
+        if (_userRepository.GetByUsername(username) != null)
+            return new AuthResult { Success = false, ErrorMessage = "Username bestaat al" };
+
+        var user = new User { Username = username, Password = password, Email = email };
+        _userRepository.Add(user);
+
+        return new AuthResult { Success = true, User = user };
+    }
 }

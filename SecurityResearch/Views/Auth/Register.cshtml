@@ -1,0 +1,45 @@
+﻿@model LoginViewModel
+
+<div class="login-container">
+    <h2>Registreren</h2>
+    
+    @if (ViewBag.Error != null)
+    {
+        <div class="error-message">
+            @ViewBag.Error
+        </div>
+    }
+    
+    <form method="post" action="/Auth/Register">
+        <div class="form-group">
+            <label for="Username">Username</label>
+            <input type="text" id="Username" name="Username" required minlength="3" maxlength="50" />
+            @if (ViewData.ModelState["Username"] != null && ViewData.ModelState["Username"].Errors.Count > 0)
+            {
+                <span class="error">@ViewData.ModelState["Username"].Errors[0].ErrorMessage</span>
+            }
+        </div>
+        
+        <div class="form-group">
+            <label for="Password">Wachtwoord</label>
+            <input type="password" id="Password" name="Password" required minlength="8" />
+            @if (ViewData.ModelState["Password"] != null && ViewData.ModelState["Password"].Errors.Count > 0)
+            {
+                <span class="error">@ViewData.ModelState["Password"].Errors[0].ErrorMessage</span>
+            }
+        </div>
+        
+        <div class="form-group">
+            <label for="Email">Email</label>
+            <input type="email" id="Email" name="Email" required />
+            @if (ViewData.ModelState["Email"] != null && ViewData.ModelState["Email"].Errors.Count > 0)
+            {
+                <span class="error">@ViewData.ModelState["Email"].Errors[0].ErrorMessage</span>
+            }
+        </div>
+        
+        <button type="submit">Registreren</button>
+    </form>
+    
+    <p>Al een account? <a href="/Auth/Login">Login</a></p>
+</div>
